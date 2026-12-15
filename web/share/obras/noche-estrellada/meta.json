@@ -1,0 +1,51 @@
+{
+  "clave": "noche-estrellada",
+  "titulo": "The Starry Night",
+  "titulo_es": "La noche estrellada",
+  "anio": "1889",
+  "museo": "The Museum of Modern Art, Nueva York",
+  "enlace": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+  "fuente": "wikimedia",
+  "archivo": "Van Gogh - Starry Night - Google Art Project.jpg",
+  "artista": "Vincent van Gogh",
+  "licencia": "Dominio público (Wikimedia Commons)",
+  "ancho": 2560,
+  "alto": 2027,
+  "campo": {
+    "ancho": 320,
+    "alto": 254
+  },
+  "encuadre": [
+    0.5,
+    0.45
+  ],
+  "recortado": true,
+  "paleta": [
+    "#2A3D9E",
+    "#C2AA26",
+    "#575C1E",
+    "#7997C6",
+    "#4868B4",
+    "#857E1F",
+    "#2F4477",
+    "#9BA564",
+    "#C3C06C",
+    "#384FB0",
+    "#507392",
+    "#2B3F87"
+  ],
+  "paleta_reserva": [
+    "#3B5890",
+    "#5679B9",
+    "#324A9A",
+    "#3C5BA3",
+    "#335B5A",
+    "#819065",
+    "#ADB78F",
+    "#6588BF",
+    "#4C70A3",
+    "#42649F",
+    "#6687A6",
+    "#3A557C"
+  ]
+}

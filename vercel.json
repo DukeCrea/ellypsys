@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix web --no-audit --no-fund",
+  "buildCommand": "npm run build:publico --prefix web",
+  "outputDirectory": "web/dist-publico"
+}

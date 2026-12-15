@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>La noche estrellada · Ellypsys</title>
+  <meta name="description" content="Entra en la obra de Van Gogh. Cada rostro enciende una estrella y el paisaje se mueve contigo." />
+  <meta property="og:title" content="La noche estrellada · Ellypsys" />
+  <meta property="og:description" content="Enciende tu estrella en el cielo de Van Gogh. Una experiencia interactiva con o sin cámara." />
+  <meta property="og:image" content="/obras/noche-estrellada/imagen.jpg" />
+  <link rel="icon" href="data:," />
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+    #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+    #inset { position: fixed; top: 2vw; right: 2vw; display: none; filter: drop-shadow(0 4px 18px rgba(0,0,0,.45)); }
+    #diag { position: fixed; left: 16px; bottom: 16px; display: none; white-space: pre; padding: 10px 12px; border-radius: 10px;
+      font: 12px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: #f4efe1; background: rgba(10,12,20,.72); }
+    #msg { position: fixed; inset: 0; display: none; margin: auto; height: fit-content; max-width: 640px; padding: 24px;
+      font: 18px/1.5 system-ui, sans-serif; color: #f4efe1; text-align: center; }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="diag"></div>
+  <div id="msg"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

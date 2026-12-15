@@ -1,0 +1,16 @@
+vision/.venv/
+web/node_modules/
+web/dist/
+.perfil-navegador/
+obras/.descarga.tmp
+**/__pycache__/
+.DS_Store
+models/
+/obras/
+capturas/
+.pytest_cache/
+*.log
+
+.vercel/
+web/dist-publico/
+.env*

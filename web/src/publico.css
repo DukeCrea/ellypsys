@@ -1,0 +1,26 @@
+body.publico { cursor:auto; color:#fffbee; font:16px/1.45 system-ui,sans-serif; }
+.publico canvas { touch-action:none }
+.publico section { position:fixed; inset:0; pointer-events:none; }
+.publico button { pointer-events:auto; border:1px solid #fff9; background:#0b173970; color:inherit; border-radius:40px; font:600 15px system-ui,sans-serif; cursor:pointer; padding:14px 22px; backdrop-filter:blur(14px); }
+.publico button:hover { border-color:white; filter:brightness(1.09) }
+.publico button:disabled { opacity:.65; cursor:progress }
+.entrada:not([hidden]) { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; position:absolute; inset:0; padding:0 12px max(5vh,env(safe-area-inset-bottom)); text-align:center; background:linear-gradient(0deg,#020b21f5,#06122dbf 31%,#05112a00 74%); }
+.entrada small { text-transform:uppercase; font:600 11px system-ui,sans-serif; letter-spacing:.22em; color:#ffe19b; }
+.entrada h1 { font:italic 400 clamp(36px,6.6vw,94px)/1.08 Georgia,serif; letter-spacing:-.05em; margin:10px 0; text-shadow:0 2px 24px #05112a; }
+.entrada p { margin:0; font-size:clamp(14px,1.3vw,18px); text-shadow:0 1px 5px #03102e; }
+.acciones { display:flex; gap:12px; margin:24px 0 15px; }
+#activar { display:flex; align-items:center; justify-content:center; gap:9px; color:#122148; background:#ffdf89; border-color:#ffdf89; }
+#aviso { font-size:12px; color:#e4e6ed; }
+.sesion:not([hidden]) { position:absolute; display:flex; align-items:center; gap:10px; bottom:max(14px,env(safe-area-inset-bottom)); right:14px; max-width:calc(100% - 28px); }
+.sesion span, #salir { background:#05122bcc; border-radius:22px; padding:9px 16px; font-size:13px; }
+@media (max-width:500px) and (min-height:520px) {
+  .acciones { flex-direction:column; width:min(86%,310px); gap:9px; }
+  .entrada:not([hidden]) { padding-bottom:max(6vh,env(safe-area-inset-bottom)); background:linear-gradient(0deg,#020b21fa,#06122dbf 40%,transparent 80%); }
+  #aviso { max-width:265px }
+}
+@media (max-height:520px) {
+  .entrada h1 { font-size:36px; margin:4px 0 }
+  .entrada:not([hidden]) { background:linear-gradient(transparent,#05112ac9 46%,#020b21f5); padding-bottom:12px }
+  .acciones { margin:12px 0 8px; gap:6px; flex-wrap:wrap; justify-content:center }
+  .publico button { font-size:13px; padding:10px 13px }
+}

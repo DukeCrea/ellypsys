@@ -1,0 +1,17 @@
+{
+  "obra_inicial": "noche-estrellada",
+  "cambio_automatico_min": 0,
+  "fuerza_tinte": 0.85,
+  "camara": { "indice": null, "nombre_contiene": "OsmoPocket", "ancho": 1280, "alto": 720, "fps": 30 },
+  "resolucion_analisis": 640,
+  "modelo": "nano",
+  "seguidor": "bytetrack",
+  "recuadro_ancho": 0.24,
+  "intensidad": 1.0,
+  "disipacion": 1.0,
+  "velocidad": 0.55,
+  "max_personas": 16,
+  "espejo": true,
+  "modo_inicial": "obra",
+  "puerto": 8766
+}
