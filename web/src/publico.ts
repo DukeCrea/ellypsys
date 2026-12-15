@@ -150,7 +150,7 @@ export function iniciar(canvas: HTMLCanvasElement, paintings: Paintings, inset: 
       const { FaceDetector, FilesetResolver } = await import('@mediapipe/tasks-vision');
       const files = await FilesetResolver.forVisionTasks('/wasm');
       const model = await FaceDetector.createFromOptions(files, {
-        baseOptions: { modelAssetPath: '/rostros.tflite' }, runningMode: 'VIDEO', minDetectionConfidence: 0.55
+        baseOptions: { modelAssetPath: '/rostros.tflite' }, runningMode: 'VIDEO', minDetectionConfidence: 0.75
       });
       if (id !== generation) { model.close(); return; }
       cancelAnimationFrame(raf);
