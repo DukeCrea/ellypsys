@@ -11,6 +11,7 @@ from . import OBRA, OBRAS, WEB_DIST, mensajes
 from .motor import Motor
 
 HOST = "127.0.0.1"
+GALERIA = WEB_DIST.parent / "share" / "obras"
 
 
 class Servidor:
@@ -36,13 +37,16 @@ class Servidor:
 
     async def obra(self, r: web.Request) -> web.StreamResponse:
         # No publicar los originales de propias/, archivos temporales ni otros ficheros locales.
-        ruta = OBRAS / "indice.json"
+        raiz = GALERIA
+        ruta = raiz / "indice.json"
         if "clave" in r.match_info:
             clave, archivo = r.match_info["clave"], r.match_info["archivo"]
-            if clave != OBRA or archivo not in {"imagen.jpg", "campo.png", "meta.json"}:
+            if clave not in {OBRA, "el-bosco", "seurat"} or archivo not in {"imagen.jpg", "campo.png", "meta.json"}:
                 raise web.HTTPNotFound()
-            ruta = OBRAS / clave / archivo
-        if not ruta.is_file() or not ruta.resolve().is_relative_to(OBRAS.resolve()):
+            if clave == OBRA and (OBRAS / clave / archivo).is_file():
+                raiz = OBRAS
+            ruta = raiz / clave / archivo
+        if not ruta.is_file() or not ruta.resolve().is_relative_to(raiz.resolve()):
             raise web.HTTPNotFound()
         return web.FileResponse(ruta)
 

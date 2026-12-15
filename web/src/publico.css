@@ -24,3 +24,25 @@ body.publico { cursor:auto; color:#fffbee; font:16px/1.45 system-ui,sans-serif; 
   .acciones { margin:12px 0 8px; gap:6px; flex-wrap:wrap; justify-content:center }
   .publico button { font-size:13px; padding:10px 13px }
 }
+body.publico { background:#060d1b }
+.publico #gl { margin:auto }
+.publico nav { position:absolute; top:max(18px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; background:#050f25c9; border-radius:36px; border:1px solid #fff4; padding:4px; backdrop-filter:blur(16px); }
+.publico nav button { white-space:nowrap; padding:11px clamp(13px,2.1vw,28px); font-size:14px; border:0; background:none; backdrop-filter:none; }
+.publico nav [aria-pressed=true] { color:#091732; background:#ffdf89 }
+.publico nav button:hover:not([aria-pressed=true]) { background:#fff2 }
+.publico nav[aria-busy] { cursor:progress; opacity:.82 }
+#explicacion { white-space:pre-line }
+.entrada h1.largo { font-size:clamp(29px,4.7vw,68px); max-width:18em; line-height:1 }
+.entrada small { text-shadow:0 1px 5px #020617 }
+#encuadre { padding:9px 16px; font-size:13px; white-space:nowrap; background:#05122bcc }
+@media (max-width:540px) {
+  .publico nav button { font-size:13px; padding:10px 14px }
+  .sesion:not([hidden]) { flex-wrap:wrap; justify-content:center; left:14px; gap:7px; }
+  .sesion span { text-align:center; font-size:12px; }
+  .entrada h1.largo { max-width:12em }
+}
+@media (max-height:520px) {
+  .publico nav { top:6px; padding:2px }
+  .publico nav button { padding:7px 14px; font-size:12px }
+  .entrada h1.largo { font-size:26px; max-width:22em }
+}

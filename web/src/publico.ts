@@ -1,22 +1,24 @@
 import './publico.css';
+import type { Paintings } from './paintings';
 import { Visitors, type Box } from './visitors';
 import type { TrackMsg } from './people';
 
-export function iniciar(canvas: HTMLCanvasElement, colors: string[], publish: (list: TrackMsg[]) => void) {
+export function iniciar(canvas: HTMLCanvasElement, paintings: Paintings, colors: string[], publish: (list: TrackMsg[]) => void) {
   document.body.classList.add('publico');
   const panel = document.createElement('section');
   panel.innerHTML = `
     <div class="entrada">
-      <small>Vincent van Gogh &nbsp; · &nbsp; 1889</small>
-      <h1>La noche estrellada</h1>
-      <p>Cada rostro enciende una estrella.<br>Desde el segundo, también se mueve el paisaje.</p>
+      <small></small>
+      <h1 aria-live="polite"></h1>
+      <p id="explicacion"></p>
       <div class="acciones">
         <button id="activar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3Z"/></svg>Activar cámara</button>
         <button id="prueba">Probar sin cámara</button>
       </div>
       <p id="aviso" role="status">La imagen se procesa en tu dispositivo y no se guarda.</p>
     </div>
-    <div class="sesion" hidden><span role="status"></span><button id="salir">Salir</button></div>`;
+    <div class="sesion" hidden><span role="status"></span><button id="encuadre">Obra completa</button><button id="salir">Salir</button></div>
+    <nav aria-label="Elegir obra"></nav>`;
   document.body.append(panel);
   const el = (s:string) => panel.querySelector<HTMLElement>(s)!;
   const entry = el('.entrada'), live = el('.sesion'), count = el('span'), notice = el('#aviso');
@@ -28,6 +30,70 @@ export function iniciar(canvas: HTMLCanvasElement, colors: string[], publish: (l
   let detector: import('@mediapipe/tasks-vision').FaceDetector | null = null;
   let point: [number,number] | null = null;
   let demo = false;
+  const nav = el('nav');
+  const fit = el('#encuadre');
+  let full = false, selection = 0;
+  let active = paintings.current!;
+  const descriptions: Record<string, string[]> = {
+    'noche-estrellada': ['Van Gogh', 'Cada rostro enciende una estrella.\nDesde el segundo, también se mueve el paisaje.', 'estrella'],
+    'el-bosco': ['El Bosco', 'Cada rostro mueve una esfera de cristal.\nAcércala a un detalle del jardín para ampliarlo.', 'esfera'],
+    'seurat': ['Seurat', 'Cada rostro guía una mariposa.\nSus alas se pintan con puntos de color.', 'mariposa']
+  };
+  function layout() {
+    const ratio = active.size[0]/active.size[1];
+    const framed = full && !live.hidden;
+    canvas.style.width = framed ? 'min(100vw, '+100*ratio+'vh)' : '100vw';
+    canvas.style.height = framed ? 'min(100vh, '+100/ratio+'vw)' : '100vh';
+    fit.textContent = framed ? 'Ampliar' : 'Obra completa';
+  }
+  function show() {
+    const m = active.meta;
+    const title = m.titulo_es ?? m.titulo;
+    document.title = title+' · ELLYPSYS';
+    el('small').textContent = m.artista+'  ·  '+m.anio;
+    el('h1').textContent = title;
+    el('h1').classList.toggle('largo', title.length > 32);
+    el('#explicacion').textContent = descriptions[m.clave][1];
+    for (const tab of nav.querySelectorAll('button')) {
+      tab.setAttribute('aria-pressed',String(tab.dataset.key === m.clave));
+    }
+    if (demo) count.textContent = 'Demo · Arrastra para mover la segunda '+descriptions[m.clave][2];
+    layout();
+  }
+  async function choose(key: string) {
+    if (key === paintings.keys[paintings.index]) return;
+    const id = ++selection;
+    nav.setAttribute('aria-busy','true');
+    try {
+      await paintings.select(key);
+      if (id !== selection) return;
+      active = paintings.next ?? paintings.current!;
+      show();
+      const url = new URL(location.href);
+      url.searchParams.set('obra',key);
+      history.replaceState(null,'',url);
+    } catch (e) {
+      console.error(e);
+      if (id === selection) stop('No se pudo cargar la obra. Vuelve a intentarlo.');
+    } finally {
+      if (id === selection) nav.removeAttribute('aria-busy');
+    }
+  }
+  for (const key of paintings.keys) {
+    const tab = document.createElement('button');
+    tab.dataset.key = key;
+    tab.textContent = descriptions[key][0];
+    tab.onclick = () => choose(key);
+    nav.append(tab);
+  }
+  fit.onclick = () => { full = !full; layout(); };
+  document.addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    const n = paintings.keys.length;
+    void choose(paintings.keys[(paintings.index+n+(e.key === 'ArrowLeft' ? -1 : 1))%n]);
+  });
+  show();
+
   function stop(message = 'La imagen se procesa en tu dispositivo y no se guarda.') {
     generation++;
     cancelAnimationFrame(raf);
@@ -40,10 +106,12 @@ export function iniciar(canvas: HTMLCanvasElement, colors: string[], publish: (l
     entry.hidden = false; live.hidden = true;
     activate.disabled = false;
     notice.textContent = message;
+    layout();
   }
   function start(label:string) {
     entry.hidden = true; live.hidden = false;
     count.textContent = label;
+    show();
   }
   el('#salir').onclick = () => stop();
   window.addEventListener('pagehide', () => stop());
@@ -67,7 +135,7 @@ export function iniciar(canvas: HTMLCanvasElement, colors: string[], publish: (l
       stream = feed;
       feed.getVideoTracks()[0].onended = () => { if (id === generation) stop(); };
       video.srcObject = feed;
-      notice.textContent = 'Preparando el cielo…';
+      notice.textContent = 'Preparando la cámara…';
       await video.play();
       const { FaceDetector, FilesetResolver } = await import('@mediapipe/tasks-vision');
       const files = await FilesetResolver.forVisionTasks('/wasm');
@@ -91,7 +159,7 @@ export function iniciar(canvas: HTMLCanvasElement, colors: string[], publish: (l
             const list = visitors.update(boxes, ms/1000);
             publish(list);
             const n = list.length;
-            const label = n ? n === 1 ? '1 estrella' : n+' estrellas' : 'Mira a la cámara';
+            const label = n ? n+' '+descriptions[active.meta.clave][2]+(n === 1 ? '' : 's') : 'Mira a la cámara';
             if (count.textContent !== label) count.textContent = label;
           } catch (e) {
             console.error(e);
@@ -109,14 +177,16 @@ export function iniciar(canvas: HTMLCanvasElement, colors: string[], publish: (l
     }
   };
   function move(e:PointerEvent) {
-    if (demo) point = [1-e.clientX/innerWidth, e.clientY/innerHeight];
+    if (!demo) return;
+    const rect = canvas.getBoundingClientRect();
+    point = [1-(e.clientX-rect.x)/rect.width, (e.clientY-rect.y)/rect.height];
   }
   canvas.addEventListener('pointerdown', move);
   canvas.addEventListener('pointermove', e => { if (e.buttons) move(e); });
   el('#prueba').onclick = () => {
     stop();
     demo = true;
-    start('Demo · Arrastra para mover la segunda estrella');
+    start('Demo');
     const t0 = performance.now();
     const visitors = new Visitors(colors);
     function animate(ms:number) {

@@ -15,6 +15,14 @@ def test_solo_recursos_publicos_y_origen_local():
     async def comprobar():
         motor = MotorSimulado({}, 3)
         async with TestClient(TestServer(Servidor(motor, {}).app)) as cliente:
+            indice = await (await cliente.get("/obras/indice.json")).json()
+            assert indice["obras"] == ["noche-estrellada", "el-bosco", "seurat"]
+            for clave in indice["obras"]:
+                meta = await (await cliente.get(f"/obras/{clave}/meta.json")).json()
+                assert meta["clave"] == clave
+                for archivo in ("campo.png", "imagen.jpg"):
+                    async with cliente.get(f"/obras/{clave}/{archivo}") as resp:
+                        assert resp.status == 200 and resp.content_type.startswith("image/")
             for ruta in ("/obras/propias/original.jpg", "/obras/.descarga.tmp", "/obras/met-436535/otro.txt"):
                 assert (await cliente.get(ruta)).status == 404
             with pytest.raises(WSServerHandshakeError) as error:

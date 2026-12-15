@@ -4,6 +4,7 @@
 // (bucle sin saltos y sin emborronar).
 // Las personas iluminan el cielo y animan zonas del paisaje según su posición.
 
+import { GALLERY_GLSL } from './gallery';
 import { LANDSCAPE_GLSL } from './landscape';
 import { COLOR_GLSL, PEOPLE_GLSL, MAX_PEOPLE } from './glsl';
 
@@ -23,7 +24,7 @@ uniform vec2 uView;
 uniform float uFlowT, uDir;
 uniform vec2 uLen;
 uniform sampler2D uDyeA, uDyeC;
-uniform float uTint, uComp;
+uniform float uComp;
 uniform int uMode;          // 0 obra · 1 arcoíris · 2 campo de pinceladas
 uniform float uModeMix;     // fundido al cambiar de modo (1 = modo actual)
 ${COLOR_GLSL}
@@ -92,30 +93,17 @@ vec3 fieldView(sampler2D F, vec2 tex, vec2 t){
   return mix(vec3(0.04,0.05,0.09), dirCol, lic*(0.35+0.65*sp)) + 0.05*sp;
 }
 
-vec3 tintPainting(vec3 col, vec4 A, float Cd){
-  float d = A.a;
-  if (d < 0.002) return col;
-  vec3 ink = resolveInk(A, Cd, uComp);
-  float w = (1. - exp(-2.2*d)) / (1. - exp(-2.2*1.3)) * uTint;   // caída suave, máx. = uTint
-  vec3 p = linearToOklab(srgbToLinear(col));
-  // Cambia el tono, no el relieve: L del cuadro, con un ajuste leve hacia la L de la persona
-  // (más fuerte si el HEX es muy claro u oscuro, para que se reconozca).
-  float lumAdj = 0.3 + 0.35*smoothstep(0.1, 0.35, abs(ink.x - 0.62));
-  float L = p.x + (ink.x - p.x)*w*lumAdj;
-  vec2 ab = mix(p.yz, ink.yz, w);
-  return oklabToSrgbClamped(vec3(L, ab));
-}
+${GALLERY_GLSL}
 
 // En el cielo nocturno cada visitante es una pincelada de luz.
 // El motivo gira por capas: núcleo estable, trazos exteriores en movimiento.
-vec3 presencias(vec3 color, vec2 sd, int sky, sampler2D atlas){
-  if (sky == 0) return tintPainting(color, texture(uDyeA, vUv), texture(uDyeC, vUv).r);
+vec3 presencias(vec3 color, vec2 sd, sampler2D atlas){
   for (int i = 0; i < ${MAX_PEOPLE}; ++i) {
     if (i >= uCount) break;
     vec4 s = uStars[i];
     float phase = s.w*2.39996;
-    float y = sky == 1 ? mix(0.11, 0.54, s.y) : mix(0.08, 0.27, s.y);
-    float size = s.z * (sky == 1 ? 1. : 0.62);
+    float y = mix(0.11, 0.54, s.y);
+    float size = s.z;
     float pulse = sin(uTime*1.65 + phase);
     vec2 p = (sd-vec2(s.x,y)) * vec2(uAspect,1.) / (size*(1.+0.045*pulse));
     float r = length(p);
@@ -136,17 +124,19 @@ vec3 presencias(vec3 color, vec2 sd, int sky, sampler2D atlas){
   return color;
 }
 
-vec3 obra(vec2 sd){
+vec3 scene(vec2 sd, int kind, sampler2D img, sampler2D field, sampler2D stars, vec2 tex, vec2 focus, float len){
+  if (kind != 1) return gallery(img,field,tex,focus,sd,kind,len);
   float light, motion;
-  vec2 t0 = landscape(toTex(sd, uTex0, uFocus0), sd.x, light, motion);
-  vec3 c = flowing(uImg0, uField0, uTex0, t0, uLen.x*uTex0.x/1280.*motion);
-  c = litWindows(c, light);
-  c = presencias(c, sd, uSky.x, uStars0);
+  vec2 t = landscape(toTex(sd,tex,focus),sd.x,light,motion);
+  vec3 col = flowing(img,field,tex,t,len*tex.x/1280.*motion);
+  return presencias(litWindows(col,light),sd,stars);
+}
+
+vec3 obra(vec2 sd){
+  vec3 c = scene(sd,uSky.x,uImg0,uField0,uStars0,uTex0,uFocus0,uLen.x);
   if (uMix > 0.001) {
-    vec2 t1 = toTex(sd, uTex1, uFocus1);
-    vec3 c1 = flowing(uImg1, uField1, uTex1, t1, uLen.y*uTex1.x/1280.);
-    c1 = presencias(c1, sd, uSky.y, uStars1);
-    c = mix(c, c1, smoothstep(0., 1., uMix));
+    vec3 c1 = scene(sd,uSky.y,uImg1,uField1,uStars1,uTex1,uFocus1,uLen.y);
+    c = mix(c,c1,smoothstep(0.,1.,uMix));
   }
   return c;
 }

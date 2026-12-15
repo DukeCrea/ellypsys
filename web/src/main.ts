@@ -13,7 +13,6 @@ import { hexToOklab } from './color';
 interface Config {
   obra_inicial?: string | number;
   cambio_automatico_min?: number;
-  fuerza_tinte?: number;
   recuadro_ancho?: number;
   intensidad?: number;
   disipacion?: number;
@@ -44,7 +43,7 @@ async function main() {
   const comp = program(gl, COMPOSITE_FS);
   const paintings = new Paintings(gl);
   try {
-    await paintings.init(cfg.obra_inicial);
+    await paintings.init(params.get('obra') ?? cfg.obra_inicial);
   } catch (e) {
     return fatal(String((e as Error).message || e));
   }
@@ -57,7 +56,6 @@ async function main() {
     showField: params.has('campo'),
     modeMix: 1,
     mirror: cfg.espejo ?? true,
-    tint: Math.min(1, Math.max(0, cfg.fuerza_tinte ?? 0.85)),
     intensity: cfg.intensidad ?? 1,
     speed: cfg.velocidad ?? 0.4,
     dissipation: cfg.disipacion ?? 1,
@@ -101,9 +99,8 @@ async function main() {
     };
   }
   if (publico) {
-    document.title = 'La noche estrellada · Ellypsys';
     const { iniciar } = await import('./publico');
-    iniciar(canvas, paintings.current!.meta.paleta ?? ['#FFE096'], list => {
+    iniciar(canvas, paintings, paintings.current!.meta.paleta ?? ['#FFE096'], list => {
       people.ingest(list, performance.now()/1000);
       net.people = list.length;
       msgCount++;
@@ -114,6 +111,8 @@ async function main() {
   window.addEventListener('keydown', e => {
     if (e.repeat || publico) return;
     switch (e.key.toLowerCase()) {
+      case 'arrowright': case 'n': void paintings.go(1); break;
+      case 'arrowleft': void paintings.go(-1); break;
       case 'v': state.mode = 1 - state.mode; state.modeMix = 0; fluid?.clearDye(); break;
       case 'p': state.showField = !state.showField; break;
       case 'f': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); break;
@@ -133,7 +132,7 @@ async function main() {
   function resize() {
     const cap = publico ? Math.sqrt(1550000 / (innerWidth * innerHeight)) : 2;
     const dpr = Math.min(window.devicePixelRatio || 1, 2, cap) * maxScale;
-    const w = Math.max(2, Math.round(window.innerWidth * dpr)), h = Math.max(2, Math.round(window.innerHeight * dpr));
+    const w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w; canvas.height = h;
       fluid?.resize(w, h);
@@ -212,7 +211,7 @@ async function main() {
     bindTex(gl, 5, fluid?.dyeA.read.tex ?? cur.img, u.uDyeA); bindTex(gl, 6, fluid?.dyeC.read.tex ?? cur.img, u.uDyeC);
     bindTex(gl, 7, cur.stars ?? cur.img, u.uStars0);
     bindTex(gl, 8, nxt?.stars ?? cur.stars ?? cur.img, u.uStars1);
-    const sky = (key: string) => key === 'noche-estrellada' ? 1 : key === 'noche-estrellada-rodano' ? 2 : 0;
+    const sky = (key: string) => key === 'noche-estrellada' ? 1 : key === 'el-bosco' ? 2 : 3;
     gl.uniform2i(u.uSky, sky(cur.meta.clave), sky((nxt ?? cur).meta.clave));
     const reserved = inset.visible && inset.lastFrame ? inset.canvas.clientWidth / window.innerWidth + 0.025 : 0;
     positionStars(list, canvas.width / canvas.height, stars, Math.min(0.82, 1-reserved));
@@ -222,9 +221,9 @@ async function main() {
     gl.uniform2f(u.uTex1, ...(nxt ?? cur).size); gl.uniform2f(u.uFocus1, ...(nxt ?? cur).meta.encuadre);
     gl.uniform1f(u.uMix, nxt ? paintings.mix : 0);
     gl.uniform2f(u.uView, canvas.width, canvas.height);
-    gl.uniform1f(u.uFlowT, state.flowT); gl.uniform2f(u.uLen, cur.meta.clave.startsWith("propia-") ? 18 : 64,
-      (nxt ?? cur).meta.clave.startsWith("propia-") ? 18 : 64); gl.uniform1f(u.uDir, 1);
-    gl.uniform1f(u.uTint, state.tint); gl.uniform1f(u.uComp, 0.85);
+    gl.uniform1f(u.uFlowT, state.flowT); gl.uniform2f(u.uLen, cur.stars ? 64 : 5,
+      (nxt ?? cur).stars ? 64 : 5); gl.uniform1f(u.uDir, 1);
+    gl.uniform1f(u.uComp, 0.85);
     gl.uniform3fv(u.uPal, palNow.pal); gl.uniform1i(u.uPalN, palNow.n);
     gl.uniform4fv(u.uPeople, P); gl.uniform4fv(u.uInk, INK);
     gl.uniform1i(u.uCount, list.length); gl.uniform1f(u.uAspect, canvas.width / canvas.height);

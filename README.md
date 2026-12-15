@@ -1,14 +1,20 @@
-# Van Gogh Vivo
+# ELLYPSYS · Galería interactiva
 
-La instalación muestra una sola obra, *La noche estrellada* (1889). La luna y las pinceladas se mueven aunque la sala esté vacía. Cada visitante detectado enciende una estrella que lo sigue por el cielo. Cuando sale, su estrella se desvanece. El sistema reserva su color durante dos segundos por si vuelve a aparecer tras un cruce.
+[Entrar en la galería](https://ellypsys.vercel.app/)
 
-A partir de la segunda persona, cada visitante conserva su estrella y también mueve el paisaje de su lado. A la izquierda se balancea el ciprés. En el centro y a la derecha ondulan las colinas y las copas de los árboles, y se iluminan las ventanas cercanas. Caminar o agacharse intensifica el movimiento. Cuando queda una sola persona, el paisaje vuelve suavemente al reposo.
+Elige una obra en la barra superior o usa las flechas del teclado. Puedes cambiar de artista sin reiniciar la cámara. En la web, **Obra completa** muestra todo el lienzo y **Ampliar** vuelve a llenar la pantalla.
+
+| Obra | Interacción |
+|---|---|
+| [La noche estrellada · Vincent van Gogh](https://ellypsys.vercel.app/?obra=noche-estrellada) | Cada rostro enciende una estrella. A partir de la segunda persona, también se mueven el ciprés, las colinas y las copas de los árboles, y se iluminan las ventanas. |
+| [El jardín de las delicias · El Bosco](https://ellypsys.vercel.app/?obra=el-bosco) | Cada visitante mueve una esfera de cristal que amplía detalles del tríptico. |
+| [Una tarde de domingo en la isla de la Grande Jatte · Georges Seurat](https://ellypsys.vercel.app/?obra=seurat) | Cada visitante guía una mariposa con alas de puntos de color. |
 
 ## Compartir la obra
 
-En la versión pública, **Activar cámara** solicita permiso para detectar rostros en el propio navegador. Usa la cámara frontal del dispositivo y no solicita audio. Cada pestaña tiene su propio cielo. La opción **Probar sin cámara** simula dos visitantes y permite arrastrar la segunda estrella. **Salir** detiene la cámara. Para ver el paisaje completo en el teléfono, gira la pantalla en horizontal.
+En la versión pública, **Activar cámara** solicita permiso para detectar rostros en el propio navegador. Usa la cámara frontal del dispositivo y no solicita audio. Cada pestaña tiene su propio cielo. La opción **Probar sin cámara** simula dos visitantes y permite arrastrar la segunda estrella, esfera o mariposa. **Salir** detiene la cámara. Para ver el paisaje completo en el teléfono, gira la pantalla en horizontal.
 
-El despliegue de Vercel parte de la raíz del repositorio. El comando `npm ci --prefix web && npm run build:publico --prefix web` compila la versión independiente en `web/dist-publico`. Solo se publica ese directorio. La obra preparada, el campo de pinceladas y el detector se incluyen en `web/share`. La instalación local utiliza otro directorio de salida y mantiene el seguimiento de cuerpos de la DJI.
+El despliegue de Vercel parte de la raíz del repositorio. El comando `npm ci --prefix web && npm run build:publico --prefix web` compila la versión independiente en `web/dist-publico`. Solo se publica ese directorio. Las tres pinturas, sus campos de pinceladas y el detector se incluyen en `web/share`. La instalación local utiliza otro directorio de salida y mantiene el seguimiento de cuerpos de la DJI.
 
 ## Encender en este Mac
 
@@ -36,8 +42,8 @@ Una vez completada la instalación, se usan los archivos locales. Para preparar 
 | R | Reiniciar los colores temporales |
 | P | Inspeccionar el campo de pinceladas |
 | V | Alternar entre la obra y la prueba de fluido con su misma paleta |
-
-La galería está desactivada. Las flechas y N no cambian de obra.
+| ← / → | Cambiar de obra |
+| N | Pasar a la siguiente obra |
 
 ## Cámara y pruebas
 
@@ -52,7 +58,7 @@ Detén el proceso anterior antes de arrancar otro. Si la DJI se desconecta, el c
 
 Edita `config.json` con el programa detenido. `camara.nombre_contiene` selecciona OsmoPocket por nombre aunque cambie su número. `camara.indice` tiene prioridad si se indica un número. Ancho, alto y fps son los valores solicitados al dispositivo, que puede entregar otra orientación o resolución. `resolucion_analisis` limita el lado largo del fotograma de análisis. El modelo es RF-DETR Nano y `seguidor` acepta `bytetrack` o `botsort`. En este Mac se usa la GPU Apple M5 mediante MPS.
 
-`velocidad` controla el movimiento del cielo. `recuadro_ancho` es la fracción del ancho de pantalla, limitada en vertical para no tapar el cuadro. `espejo` cambia el sentido horizontal y `max_personas` permite hasta 16 visitantes. El visor extrae los colores de la pintura. Los centros y halos proceden de cuatro estrellas de la misma reproducción. `modo_inicial` se deja en `obra`. `intensidad` regula la respuesta del paisaje y el empuje del fluido. La tinta y la disipación corresponden al modo fluido. La instalación mantiene fija la obra y no usa el temporizador de cambio.
+`velocidad` controla el movimiento del cielo. `recuadro_ancho` es la fracción del ancho de pantalla, limitada en vertical para no tapar el cuadro. `espejo` cambia el sentido horizontal y `max_personas` permite hasta 16 visitantes. El visor extrae los colores de la pintura. Los centros y halos proceden de cuatro estrellas de la misma reproducción. `modo_inicial` se deja en `obra`. `intensidad` regula la respuesta del paisaje y el empuje del fluido. La tinta y la disipación corresponden al modo fluido. El cambio de obra es manual.
 
 ## Privacidad y medición
 

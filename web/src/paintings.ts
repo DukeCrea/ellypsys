@@ -1,4 +1,4 @@
-// Obras locales (obras/indice.json): carga, texturas y fundido de 2 s entre una y otra.
+// Obras locales (obras/indice.json): carga, texturas y fundido entre una y otra.
 
 import { splitSky } from './stars';
 import { imageTexture } from './gl';
@@ -6,6 +6,8 @@ import { imageTexture } from './gl';
 export interface Meta {
   clave: string;
   titulo: string;
+  titulo_es?: string;
+  artista: string;
   anio: string;
   museo: string;
   enlace: string;
@@ -23,7 +25,7 @@ export interface Painting {
   size: [number, number];
 }
 
-const FADE_S = 2.0;
+const FADE_S = 0.75;
 
 export class Paintings {
   keys: string[] = [];
@@ -72,6 +74,7 @@ export class Paintings {
         return painting;
       })();
       this.cache.set(key, p);
+      p.catch(() => this.cache.delete(key));
     }
     return p;
   }
@@ -81,11 +84,10 @@ export class Paintings {
     this.load(k).catch(() => {});
   }
 
-  /** N salta a La noche estrellada y alterna con la del Ródano. */
-  night() {
-    const target = this.keys[this.index] === 'noche-estrellada' ? 'noche-estrellada-rodano' : 'noche-estrellada';
-    const i = this.keys.indexOf(target);
-    if (i >= 0) return this.go(i - this.index);
+  async select(key: string) {
+    const i = this.keys.indexOf(key);
+    if (i < 0 || this.index === i) return;
+    await this.go(i - this.index);
   }
 
   /** Cambia de obra con fundido. */
@@ -100,7 +102,10 @@ export class Paintings {
       }
       return;
     }
-    const target = await this.load(this.keys[i]);
+    const target = await this.load(this.keys[i]).catch(error => {
+      if (this.index === i) this.index = this.keys.indexOf((this.next ?? this.current)!.meta.clave);
+      throw error;
+    });
     if (this.index !== i) return; // se pulsó otra vez mientras cargaba
     if (this.next) this.finish();
     this.next = target;

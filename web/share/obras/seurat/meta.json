@@ -1,0 +1,51 @@
+{
+  "clave": "seurat",
+  "fuente": "wikimedia",
+  "titulo": "Una tarde de domingo en la isla de la Grande Jatte",
+  "anio": "1884–1886",
+  "museo": "Art Institute of Chicago",
+  "enlace": "https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg",
+  "licencia": "Dominio público (Wikimedia Commons)",
+  "artista": "Georges Seurat",
+  "archivo": "A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg",
+  "carpeta": "7/7d",
+  "ancho": 2560,
+  "alto": 1700,
+  "paleta": [
+    "#BAB23E",
+    "#3F5DA5",
+    "#AC3C2E",
+    "#385F27",
+    "#92B6DE",
+    "#749433",
+    "#C79057",
+    "#C66641",
+    "#A36E88",
+    "#DFD47F",
+    "#928326",
+    "#7C4143"
+  ],
+  "paleta_reserva": [
+    "#55792C",
+    "#51868A",
+    "#7194C9",
+    "#A39D2F",
+    "#CFC752",
+    "#746223",
+    "#3C4976",
+    "#CD9296",
+    "#8DA675",
+    "#9D684F",
+    "#6178AC",
+    "#B9A554"
+  ],
+  "campo": {
+    "ancho": 320,
+    "alto": 213
+  },
+  "encuadre": [
+    0.5,
+    0.5
+  ],
+  "recortado": true
+}

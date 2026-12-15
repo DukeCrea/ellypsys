@@ -1,0 +1,51 @@
+{
+  "clave": "el-bosco",
+  "fuente": "wikimedia",
+  "titulo": "El jardín de las delicias",
+  "anio": "c. 1490–1510",
+  "museo": "Museo del Prado, Madrid",
+  "enlace": "https://commons.wikimedia.org/wiki/File:El_jardín_de_las_Delicias,_de_El_Bosco.jpg",
+  "licencia": "Dominio público (Wikimedia Commons)",
+  "artista": "El Bosco",
+  "archivo": "El_jardín_de_las_Delicias,_de_El_Bosco.jpg",
+  "carpeta": "a/ae",
+  "ancho": 2560,
+  "alto": 1365,
+  "paleta": [
+    "#A6A032",
+    "#AA521C",
+    "#206384",
+    "#59600E",
+    "#EBB565",
+    "#B47A33",
+    "#6E9DB0",
+    "#888524",
+    "#C3BD62",
+    "#833E14",
+    "#CC9982",
+    "#856B21"
+  ],
+  "paleta_reserva": [
+    "#E8D9A1",
+    "#D29B51",
+    "#B27462",
+    "#614613",
+    "#AB954F",
+    "#B5AF42",
+    "#909848",
+    "#916027",
+    "#95813E",
+    "#BEAD66",
+    "#97902B",
+    "#7A781C"
+  ],
+  "campo": {
+    "ancho": 320,
+    "alto": 171
+  },
+  "encuadre": [
+    0.5,
+    0.5
+  ],
+  "recortado": true
+}
