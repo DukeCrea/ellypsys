@@ -100,7 +100,7 @@ async function main() {
   }
   if (publico) {
     const { iniciar } = await import('./publico');
-    iniciar(canvas, paintings, paintings.current!.meta.paleta ?? ['#FFE096'], list => {
+    iniciar(canvas, paintings, inset, paintings.current!.meta.paleta ?? ['#FFE096'], list => {
       people.ingest(list, performance.now()/1000);
       net.people = list.length;
       msgCount++;
@@ -213,7 +213,13 @@ async function main() {
     bindTex(gl, 8, nxt?.stars ?? cur.stars ?? cur.img, u.uStars1);
     const sky = (key: string) => key === 'noche-estrellada' ? 1 : key === 'el-bosco' ? 2 : 3;
     gl.uniform2i(u.uSky, sky(cur.meta.clave), sky((nxt ?? cur).meta.clave));
-    const reserved = inset.visible && inset.lastFrame ? inset.canvas.clientWidth / window.innerWidth + 0.025 : 0;
+    let reserved = 0;
+    if (inset.visible && inset.lastFrame) {
+      const area = canvas.getBoundingClientRect(), preview = inset.canvas.getBoundingClientRect();
+      if (preview.bottom > area.top && preview.left < area.right) {
+        reserved = Math.min(0.45, (area.right - preview.left)/area.width + 0.01);
+      }
+    }
     positionStars(list, canvas.width / canvas.height, stars, Math.min(0.82, 1-reserved));
     gl.uniform4fv(u.uStars, stars);
     gl.uniform3fv(u.uWind, landscape.field);
@@ -231,7 +237,7 @@ async function main() {
     gl.uniform1i(u.uMode, state.showField ? 2 : state.mode); gl.uniform1f(u.uModeMix, state.modeMix);
     blit(gl, null);
 
-    inset.draw();
+    if (!publico) inset.draw();
 
     // diagnóstico
     frameMs += (performance.now() - nowMs - frameMs) * 0.05;

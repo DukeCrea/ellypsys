@@ -1,9 +1,10 @@
 import './publico.css';
+import type { Inset } from './inset';
 import type { Paintings } from './paintings';
 import { Visitors, type Box } from './visitors';
 import type { TrackMsg } from './people';
 
-export function iniciar(canvas: HTMLCanvasElement, paintings: Paintings, colors: string[], publish: (list: TrackMsg[]) => void) {
+export function iniciar(canvas: HTMLCanvasElement, paintings: Paintings, inset: Inset, colors: string[], publish: (list: TrackMsg[]) => void) {
   document.body.classList.add('publico');
   const panel = document.createElement('section');
   panel.innerHTML = `
@@ -99,6 +100,7 @@ export function iniciar(canvas: HTMLCanvasElement, paintings: Paintings, colors:
     cancelAnimationFrame(raf);
     stream?.getTracks().forEach(t => t.stop());
     stream = video.srcObject = null;
+    inset.clear();
     detector?.close();
     detector = null;
     publish([]);
@@ -137,12 +139,21 @@ export function iniciar(canvas: HTMLCanvasElement, paintings: Paintings, colors:
       video.srcObject = feed;
       notice.textContent = 'Preparando la cámara…';
       await video.play();
+      if (id !== generation) return;
+      // Mostrar la señal mientras se descarga el detector, también en la primera visita.
+      function preview() {
+        if (id !== generation) return;
+        if (video.readyState >= 2) inset.drawVideo(video, []);
+        raf = requestAnimationFrame(preview);
+      }
+      preview();
       const { FaceDetector, FilesetResolver } = await import('@mediapipe/tasks-vision');
       const files = await FilesetResolver.forVisionTasks('/wasm');
       const model = await FaceDetector.createFromOptions(files, {
         baseOptions: { modelAssetPath: '/rostros.tflite' }, runningMode: 'VIDEO', minDetectionConfidence: 0.55
       });
       if (id !== generation) { model.close(); return; }
+      cancelAnimationFrame(raf);
       detector = model;
       const visitors = new Visitors(colors);
       start('Mira a la cámara');
@@ -157,6 +168,7 @@ export function iniciar(canvas: HTMLCanvasElement, paintings: Paintings, colors:
               if (b) boxes.push([b.originX/video.videoWidth,b.originY/video.videoHeight,b.width/video.videoWidth,b.height/video.videoHeight]);
             }
             const list = visitors.update(boxes, ms/1000);
+            inset.drawVideo(video, list);
             publish(list);
             const n = list.length;
             const label = n ? n+' '+descriptions[active.meta.clave][2]+(n === 1 ? '' : 's') : 'Mira a la cámara';

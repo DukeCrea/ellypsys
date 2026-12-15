@@ -46,3 +46,16 @@ body.publico { background:#060d1b }
   .publico nav button { padding:7px 14px; font-size:12px }
   .entrada h1.largo { font-size:26px; max-width:22em }
 }
+
+.publico #inset {
+  top:max(18px,env(safe-area-inset-top));
+  right:max(18px,env(safe-area-inset-right));
+  pointer-events:none;
+  z-index:1;
+}
+@media (max-width:740px) {
+  .publico #inset { top:calc(max(18px,env(safe-area-inset-top)) + 58px); right:12px }
+}
+@media (max-width:740px) and (max-height:520px) {
+  .publico #inset { top:50px; right:10px }
+}

@@ -12,7 +12,7 @@ Elige una obra en la barra superior o usa las flechas del teclado. Puedes cambia
 
 ## Compartir la obra
 
-En la versión pública, **Activar cámara** solicita permiso para detectar rostros en el propio navegador. Usa la cámara frontal del dispositivo y no solicita audio. Cada pestaña tiene su propio cielo. La opción **Probar sin cámara** simula dos visitantes y permite arrastrar la segunda estrella, esfera o mariposa. **Salir** detiene la cámara. Para ver el paisaje completo en el teléfono, gira la pantalla en horizontal.
+En la versión pública, **Activar cámara** solicita permiso para detectar rostros en el propio navegador. Usa la cámara frontal del dispositivo y no solicita audio. La esquina superior derecha muestra la imagen en espejo con un marco de color y un número temporal por rostro. El recuadro permanece al cambiar de obra y desaparece al salir. Cada pestaña tiene su propio cielo. La opción **Probar sin cámara** simula dos visitantes y permite arrastrar la segunda estrella, esfera o mariposa. **Salir** detiene la cámara. Para ver el paisaje completo en el teléfono, gira la pantalla en horizontal.
 
 El despliegue de Vercel parte de la raíz del repositorio. El comando `npm ci --prefix web && npm run build:publico --prefix web` compila la versión independiente en `web/dist-publico`. Solo se publica ese directorio. Las tres pinturas, sus campos de pinceladas y el detector se incluyen en `web/share`. La instalación local utiliza otro directorio de salida y mantiene el seguimiento de cuerpos de la DJI.
 
